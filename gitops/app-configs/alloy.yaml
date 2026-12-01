@@ -13,7 +13,7 @@ spec:
   project: default
   source:
     repoURL: https://grafana.github.io/helm-charts
-    targetRevision: 1.7.0
+    targetRevision: 1.16.0
     chart: alloy
     helm:
       releaseName: alloy
