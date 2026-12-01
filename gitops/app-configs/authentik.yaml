@@ -14,9 +14,9 @@ spec:
   sources:
     - repoURL: https://charts.goauthentik.io
       targetRevision: 2026.8.0
+      chart: authentik
       helm:
         releaseName: authentik
-        chart: authentik
         values: |
           authentik:
               secret_key: <path:secret/data/authentik#SECRET_KEY>
