@@ -11,5 +11,10 @@
     "managerFilePatterns": [
       "/\\.yaml$/"
     ]
+  },
+  "argocd": {
+    "managerFilePatterns": [
+      "/app-configs/.+\\.yaml$/"
+    ]
   }
 }
