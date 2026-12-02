@@ -13,7 +13,7 @@ spec:
   project: default
   source:
     repoURL: ghcr.io/deliveryhero/helm-charts
-    targetRevision: 2.4.0
+    targetRevision: 2.4.2
     chart: node-problem-detector
     helm:
       releaseName: node-problem-detector
