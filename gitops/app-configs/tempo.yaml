@@ -13,7 +13,7 @@ spec:
   project: default
   sources:
     - repoURL: https://grafana-community.github.io/helm-charts
-      targetRevision: 2.0.0
+      targetRevision: 3.2.1
       chart: tempo
       helm:
         releaseName: tempo
