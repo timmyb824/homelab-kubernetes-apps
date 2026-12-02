@@ -35,5 +35,5 @@ Get latest version from https://github.com/argoproj/argo-cd/releases:
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/<version>/manifests/install.yaml
 ```
 
-Last updated: 2026-04-16
-Comment: No additional changes were needed. Custom resources were already in place.
+Last updated: 2026-12-01
+Comment: after an ArgoCD upgrade apply: argocd-cm-latest, argocd-repo-server-avp-patch, argocd-secret-restore (then restart argocd-dex-server), argocd-rbac-cm, and argocd-cmd-params-cm (then restart argocd-server + argocd-repo-server).
