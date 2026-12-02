@@ -13,7 +13,7 @@ spec:
   project: default
   sources:
     - repoURL: https://helm.coder.com/v2
-      targetRevision: 2.39.5
+      targetRevision: 2.40.0
       chart: coder
       helm:
         releaseName: coder
