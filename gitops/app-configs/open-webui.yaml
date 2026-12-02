@@ -12,8 +12,8 @@ spec:
     server: "https://kubernetes.default.svc"
   project: default
   sources:
-    - repoURL: https://helm.openwebui.com
-      targetRevision: 18.5.0
+    - repoURL: https://open-webui.github.io/helm-charts
+      targetRevision: 14.8.0
       chart: open-webui
       helm:
         releaseName: open-webui
@@ -67,10 +67,10 @@ spec:
           resources:
             limits:
               cpu: 250m
-              memory: 768Mi
+              memory: 512Mi
             requests:
               cpu: 100m
-              memory: 512Mi
+              memory: 256Mi
 
     - repoURL: "https://github.com/timmyb824/homelab-kubernetes-apps.git"
       path: "gitops/manifests/open-webui"
