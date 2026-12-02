@@ -67,10 +67,10 @@ spec:
           resources:
             limits:
               cpu: 250m
-              memory: 512Mi
+              memory: 768Mi
             requests:
               cpu: 100m
-              memory: 256Mi
+              memory: 512Mi
 
     - repoURL: "https://github.com/timmyb824/homelab-kubernetes-apps.git"
       path: "gitops/manifests/open-webui"
