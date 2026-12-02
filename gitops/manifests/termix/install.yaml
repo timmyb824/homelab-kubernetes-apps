@@ -46,7 +46,7 @@ spec:
     spec:
       containers:
         - name: termix
-          image: ghcr.io/termix-ssh/termix:26.11.3
+          image: ghcr.io/termix-ssh/termix:26.12.0
           imagePullPolicy: Always
           envFrom:
             - secretRef:
