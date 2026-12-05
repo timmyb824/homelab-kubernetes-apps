@@ -618,6 +618,10 @@ data:
             icon: podman.png
             href: https://cupdate-podman.local.timmybtech.com/
             ping: http://192.168.86.174:8082/
+        - Dumpstation:
+            icon: sh-postgresql.png
+            href: https://dumpstation.local.timmybtech.com/
+            ping: http://192.168.86.53:8088/
         - SNMP Exporter:
             icon: prometheus.png
             href: http://192.168.86.174:9116/
