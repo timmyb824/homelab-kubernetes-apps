@@ -338,6 +338,12 @@ providers:
             entrypoints:
               - websecure
             tls: {}
+          dumpstation:
+            rule: Host(`dumpstation.local.timmybtech.com`)
+            service: dumpstation
+            entrypoints:
+              - websecure
+            tls: {}
         services:
           uptime-kuma:
             loadBalancer:
@@ -496,6 +502,10 @@ providers:
             loadBalancer:
               servers:
                 - url: http://192.168.86.53:8084
+          dumpstation:
+            loadBalancer:
+              servers:
+                - url: http://192.168.86.53:8088
         serversTransports:
           nas-transport:
             insecureSkipVerify: true
