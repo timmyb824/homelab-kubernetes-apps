@@ -5,7 +5,9 @@ repos:
       - id: check-yaml
         args: [--unsafe] # prevents loading the yaml
       - id: end-of-file-fixer
+        exclude: .envrc
       - id: trailing-whitespace
+        exclude: .envrc
       - id: check-added-large-files
       - id: check-ast
       - id: check-json

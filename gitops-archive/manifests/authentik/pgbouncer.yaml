@@ -5,7 +5,7 @@ metadata:
   namespace: authentik
 type: Opaque
 stringData:
-  DB_USER: "<path:secret/data/authentik#PG_USER>" 
+  DB_USER: "<path:secret/data/authentik#PG_USER>"
   DB_PASSWORD: "<path:secret/data/authentik#PG_PASSWORD>"
 ---
 apiVersion: apps/v1

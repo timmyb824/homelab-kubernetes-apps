@@ -1,0 +1,56 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # trufflehog is a `language: system` hook that needs a local binary and a git
+      # range of HEAD; ripsecrets already covers secret scanning in CI.
+      - uses: pre-commit/action@v3.0.1
+        env:
+          SKIP: trufflehog
+
+  kubeconform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubeconform
+        run: |
+          curl -sL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin kubeconform
+      # CRD schemas come from the datree catalog (Traefik, ArgoCD, cert-manager, ...).
+      # A kind with no schema fails the job, so a typo in apiVersion/kind can't slip through.
+      - name: Validate manifests and app-configs
+        run: |
+          kubeconform -summary -strict \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            gitops/manifests gitops/app-configs
+
+  app-config-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every local manifest path referenced by an Application exists
+        run: |
+          missing=0
+          # Matches quoted and unquoted values; only repo-local gitops/ paths are checked.
+          for manifest_path in $(grep -rhoE "path: *[\"']?gitops/[^\"' ]+" gitops/app-configs | tr -d "\r" | sed "s#.*gitops/#gitops/#" | sort -u); do
+            if [ ! -d "$manifest_path" ]; then
+              echo "::error::Application references missing directory: $manifest_path"
+              missing=1
+            fi
+          done
+          exit $missing
