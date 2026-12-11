@@ -57,6 +57,11 @@ data:
           model: openrouter/~openai/gpt-luna-latest
           api_key: os.environ/OPENROUTER_API_KEY
 
+      - model_name: gpt-sol-latest-or
+        litellm_params:
+          model: openrouter/~openai/gpt-sol-latest
+          api_key: os.environ/OPENROUTER_API_KEY
+
       - model_name: gpt-mini-latest-or
         litellm_params:
           model: openrouter/~openai/gpt-mini-latest
