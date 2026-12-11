@@ -30,11 +30,11 @@ jobs:
         run: |
           curl -sL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz \
             | tar xz -C /usr/local/bin kubeconform
-      # CRD schemas come from the datree catalog (Traefik, ArgoCD, cert-manager, ...);
-      # CRDs missing from it are skipped rather than failed.
+      # CRD schemas come from the datree catalog (Traefik, ArgoCD, cert-manager, ...).
+      # A kind with no schema fails the job, so a typo in apiVersion/kind can't slip through.
       - name: Validate manifests and app-configs
         run: |
-          kubeconform -summary -strict -ignore-missing-schemas \
+          kubeconform -summary -strict \
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             gitops/manifests gitops/app-configs
