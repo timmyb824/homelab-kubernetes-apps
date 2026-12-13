@@ -79,6 +79,11 @@ spec:
               value: "1"
             - name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS
               value: "0"
+            # Bound disk use on the 10Gi PVC: delete segments after 3 days or once a partition exceeds 1GiB.
+            - name: KAFKA_LOG_RETENTION_HOURS
+              value: "72"
+            - name: KAFKA_LOG_RETENTION_BYTES
+              value: "1073741824"
             - name: KAFKA_HEAP_OPTS
               value: -Xms512m -Xmx512m
           ports:
@@ -86,11 +91,11 @@ spec:
               containerPort: 9092
             - name: external
               containerPort: 9094
-          startupProbe:
+          startupProbe: # up to 10 min so log recovery after an unclean shutdown isn't interrupted
             tcpSocket:
               port: 9092
             periodSeconds: 5
-            failureThreshold: 36
+            failureThreshold: 120
           readinessProbe:
             tcpSocket:
               port: 9092
