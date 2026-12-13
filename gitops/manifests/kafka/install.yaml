@@ -156,3 +156,99 @@ spec:
           port: 9094
   tls:
     secretName: local-timmybtech-com-tls
+---
+# Kafbat UI: web UI to browse/create topics, view messages and consumer groups. Stateless; talks to the in-cluster listener.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-ui
+  namespace: kafka
+  labels:
+    app.kubernetes.io/name: kafka-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kafka-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kafka-ui
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: kafka-ui
+          image: ghcr.io/kafbat/kafka-ui:v1.5.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_CLUSTERS_0_NAME
+              value: homelab
+            - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
+              value: kafka.kafka.svc.cluster.local:9092
+            - name: DYNAMIC_CONFIG_ENABLED
+              value: "false"
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 384Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-ui
+  namespace: kafka
+spec:
+  selector:
+    app.kubernetes.io/name: kafka-ui
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kafka-ui-internal
+  namespace: kafka
+  annotations:
+    kubernetes.io/ingress.class: traefik-external
+    external-dns.kubernetes.io/enabled: "true"
+    external-dns.kubernetes.io/target: traefik.local.timmybtech.com
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`kafka-ui.local.timmybtech.com`)
+      kind: Rule
+      services:
+        - name: kafka-ui
+          port: 8080
+  tls:
+    secretName: local-timmybtech-com-tls
