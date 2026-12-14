@@ -1,0 +1,95 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: notifiq-config-kafka
+  namespace: notifiq
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.kafka.svc.cluster.local:9092"
+  MESSAGE_BROKER: "kafka"
+  KAFKA_TOPIC: "alerts"
+  KAFKA_DEAD_LETTER_TOPIC: "alerts-dead-letter"
+  KAFKA_CONSUMER_GROUP_ID: "notifiq"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: notifiq-secret-kafka
+  namespace: notifiq
+type: Opaque
+stringData:
+  PUSHOVER_OBSERVABILITY_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_OBSERVABILITY_TOKEN>"
+  PUSHOVER_OBSERVABILITY_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_OBSERVABILITY_USER_KEY>"
+  PUSHOVER_DEV_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_DEV_TOKEN>"
+  PUSHOVER_DEV_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_DEV_USER_KEY>"
+  PUSHOVER_INFRA_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFRA_TOKEN>"
+  PUSHOVER_INFRA_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFRA_USER_KEY>"
+  PUSHOVER_AUTOMATION_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_AUTOMATION_TOKEN>"
+  PUSHOVER_AUTOMATION_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_AUTOMATION_USER_KEY>"
+  PUSHOVER_SECURITY_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_SECURITY_TOKEN>"
+  PUSHOVER_SECURITY_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_SECURITY_USER_KEY>"
+  PUSHOVER_INFO_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_TOKEN>"
+  PUSHOVER_INFO_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_USER_KEY>"
+  PUSHOVER_BILLSREMINDERKALEE_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_BILLSREMINDERKALEE_TOKEN>"
+  PUSHOVER_BILLSREMINDERKALEE_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_BILLSREMINDERKALEE_USER_KEY>"
+  PUSHOVER_DEFAULT_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_TOKEN>"
+  PUSHOVER_DEFAULT_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_USER_KEY>"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifiq-kafka
+  namespace: notifiq
+spec:
+  replicas: 1
+  # Never overlap two consumers in the same group during a rollout.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: notifiq-kafka
+  template:
+    metadata:
+      labels:
+        app: notifiq-kafka
+        app.kubernetes.io/name: notifiq-kafka
+    spec:
+      containers:
+        - name: notifiq
+          image: registry.local.timmybtech.com/notifiq:latest
+          imagePullPolicy: Always
+          resources:
+            limits:
+              memory: "256Mi"
+              cpu: "100m"
+            requests:
+              memory: "96Mi"
+              cpu: "100m"
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: notifiq-config-kafka
+            - secretRef:
+                name: notifiq-secret-kafka
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifiq-kafka
+  namespace: notifiq
+spec:
+  type: ClusterIP
+  selector:
+    app: notifiq-kafka
+  ports:
+    - port: 8080
+      targetPort: 8080

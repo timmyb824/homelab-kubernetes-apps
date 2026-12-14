@@ -377,17 +377,11 @@ data:
             target_label: instance
 
       - job_name: "notifiq"
-        scheme: https
         metrics_path: /metrics
         static_configs:
           - targets:
-            - "notifiq.local.timmybtech.com"
-        tls_config:
-          insecure_skip_verify: true
-        relabel_configs:
-          - source_labels: [__address__]
-            regex: (notifiq.local.timmybtech.com)
-            target_label: instance
+              - "notifiq.notifiq.svc.cluster.local:8080"
+              - "notifiq-kafka.notifiq.svc.cluster.local:8080"
 
       - job_name: "tempo"
         static_configs:
