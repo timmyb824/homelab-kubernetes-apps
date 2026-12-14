@@ -37,6 +37,24 @@ spec:
     secretName: local-timmybtech-com-tls  # or timmybtech-com-tls for public
 ```
 
+**DNS (external-dns)**: Annotate every `IngressRoute` (or `IngressRouteTCP`) so DNS records are created automatically. The AdGuard instance only picks up resources with `external-dns.kubernetes.io/enabled: "true"` and only for `local.timmybtech.com`. Example: `gitops/manifests/mem0/mem0-mcp.yaml`.
+```yaml
+# Internal (*.local.timmybtech.com) -> AdGuard Home rewrite pointing at Traefik
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: traefik-external
+    external-dns.kubernetes.io/enabled: "true"
+    external-dns.kubernetes.io/target: traefik.local.timmybtech.com
+
+# Public (*.timmybtech.com) -> Cloudflare record pointing at the tunnel
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: traefik-external
+    external-dns.kubernetes.io/enabled: "true"
+    external-dns.kubernetes.io/target: <path:secret/data/cloudflared#HOMELAB_TUNNEL_ID>
+    external-dns.kubernetes.io/cloudflare-proxied: "true"
+```
+
 **Secrets via AVP**: Secrets reference HashiCorp Vault paths using ArgoCD Vault Plugin annotations:
 ```yaml
 metadata:
