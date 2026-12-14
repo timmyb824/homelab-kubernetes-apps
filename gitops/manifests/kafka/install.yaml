@@ -86,6 +86,8 @@ spec:
               value: "1073741824"
             - name: KAFKA_HEAP_OPTS
               value: -Xms512m -Xmx512m
+            - name: KAFKA_OFFSETS_RETENTION_MINUTES
+              value: "43200"   # 30 days; must exceed topic retention (7 days for `alerts`)
           ports:
             - name: plaintext
               containerPort: 9092
