@@ -32,6 +32,43 @@ subjects:
     name: default
     namespace: monitoring
 ---
+# Dedicated identity for scraping MetalLB: its token can only GET /metrics.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus-metallb-scraper
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: prometheus-metallb-scraper
+rules:
+  - nonResourceURLs: ["/metrics"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: prometheus-metallb-scraper
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: prometheus-metallb-scraper
+subjects:
+  - kind: ServiceAccount
+    name: prometheus-metallb-scraper
+    namespace: monitoring
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: prometheus-metallb-scraper-token
+  namespace: monitoring
+  annotations:
+    kubernetes.io/service-account.name: prometheus-metallb-scraper
+type: kubernetes.io/service-account-token
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -319,6 +356,7 @@ data:
         static_configs:
           - targets:
             - "metallb-metrics.metallb-system.svc.cluster.local:7472"
+        bearer_token_file: /etc/prometheus-metallb-token/token
         tls_config:
           insecure_skip_verify: true
         relabel_configs:
@@ -455,6 +493,9 @@ spec:
           volumeMounts:
             - name: prometheus-config-volume
               mountPath: /etc/prometheus/
+            - name: metallb-scraper-token
+              mountPath: /etc/prometheus-metallb-token
+              readOnly: true
             - name: prometheus-storage-volume
               mountPath: /prometheus/
       volumes:
@@ -463,6 +504,9 @@ spec:
             defaultMode: 420
             name: prometheus-server-conf
 
+        - name: metallb-scraper-token
+          secret:
+            secretName: prometheus-metallb-scraper-token
         - name: prometheus-storage-volume
           persistentVolumeClaim:
             claimName: prometheus-pvc
