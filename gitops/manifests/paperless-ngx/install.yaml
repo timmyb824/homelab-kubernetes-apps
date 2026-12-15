@@ -128,7 +128,7 @@ spec:
               value: https://paperless.local.timmybtech.com
             - name: PAPERLESS_APPS
               value: "allauth.socialaccount.providers.openid_connect"
-          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.0
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1
           imagePullPolicy: IfNotPresent
           name: webserver
           ports:
