@@ -318,12 +318,12 @@ data:
         metrics_path: /metrics
         static_configs:
           - targets:
-            - "metallb-metrics.local.timmybtech.com"
+            - "metallb-metrics.metallb-system.svc.cluster.local:7472"
         tls_config:
           insecure_skip_verify: true
         relabel_configs:
           - source_labels: [__address__]
-            regex: (metallb-metrics.local.timmybtech.com)
+            regex: (metallb-metrics.metallb-system.svc.cluster.local)
             target_label: instance
 
       # - job_name: "crowdsec"
