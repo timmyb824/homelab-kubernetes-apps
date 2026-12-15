@@ -12,22 +12,34 @@ metadata:
 data:
   RABBITMQ_HOST: "rabbitmq.rabbitmq.svc.cluster.local"
   RABBITMQ_PORT: "5672"
+  RABBITMQ_QUEUE: "homelab.alerts"
+  MESSAGE_BROKER: "rabbitmq"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: notifiq-secret
+  namespace: notifiq
+type: Opaque
+stringData:
   RABBITMQ_USER: "<path:secret/data/argocd#RABBITMQ_USERNAME>"
   RABBITMQ_PASS: "<path:secret/data/argocd#RABBITMQ_PASSWORD>"
-  RABBITMQ_QUEUE: "homelab.alerts"
-  APPRISE_NTFY_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_NTFY_URL>"
-  APPRISE_DISCORD_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_DISCORD_URL>?channel=alerts"
-  APPRISE_EMAIL_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_EMAIL_URL>"
-  APPRISE_MATTERMOST_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_MATTERMOST_URL>"
-  APPRISE_GOTIFY_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_GOTIFY_URL>"
-  APPRISE_PUSHOVER_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_URL>"
-  APPRISE_PUSHOVER_OBSERVABILITY_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_OBSERVABILITY_URL>"
-  APPRISE_PUSHOVER_DEV_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_DEV_URL>"
-  APPRISE_PUSHOVER_INFRA_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_INFRA_URL>"
-  APPRISE_PUSHOVER_AUTOMATION_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_AUTOMATION_URL>"
-  APPRISE_PUSHOVER_SECURITY_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_SECURITY_URL>"
-  APPRISE_PUSHOVER_INFO_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_INFO_URL>"
-  APPRISE_PUSHOVER_BILLSREMINDERKALEE_URL: "<path:secret/data/argocd#NOTIFIQ_APPRISE_PUSHOVER_BILLSREMINDERKALEE_URL>"
+  PUSHOVER_OBSERVABILITY_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_OBSERVABILITY_TOKEN>"
+  PUSHOVER_OBSERVABILITY_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_OBSERVABILITY_USER_KEY>"
+  PUSHOVER_DEV_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_DEV_TOKEN>"
+  PUSHOVER_DEV_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_DEV_USER_KEY>"
+  PUSHOVER_INFRA_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFRA_TOKEN>"
+  PUSHOVER_INFRA_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFRA_USER_KEY>"
+  PUSHOVER_AUTOMATION_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_AUTOMATION_TOKEN>"
+  PUSHOVER_AUTOMATION_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_AUTOMATION_USER_KEY>"
+  PUSHOVER_SECURITY_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_SECURITY_TOKEN>"
+  PUSHOVER_SECURITY_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_SECURITY_USER_KEY>"
+  PUSHOVER_INFO_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_TOKEN>"
+  PUSHOVER_INFO_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_USER_KEY>"
+  PUSHOVER_BILLSREMINDERKALEE_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_BILLSREMINDERKALEE_TOKEN>"
+  PUSHOVER_BILLSREMINDERKALEE_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_BILLSREMINDERKALEE_USER_KEY>"
+  PUSHOVER_DEFAULT_TOKEN: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_TOKEN>"
+  PUSHOVER_DEFAULT_USER_KEY: "<path:secret/data/argocd#NOTIFIQ_PUSHOVER_INFO_USER_KEY>"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -61,6 +73,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: notifiq-config
+            - secretRef:
+                name: notifiq-secret
           livenessProbe:
             httpGet:
               path: /healthz
@@ -82,23 +96,3 @@ spec:
   ports:
     - port: 8080
       targetPort: 8080
----
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
-metadata:
-  name: notifiq-internal
-  namespace: notifiq
-  annotations:
-    kubernetes.io/ingress.class: traefik-external
-    traefik.ingress.kubernetes.io/router.entrypoints: websecure
-spec:
-  entryPoints:
-    - websecure
-  routes:
-    - match: Host(`notifiq.local.timmybtech.com`)
-      kind: Rule
-      services:
-        - name: notifiq
-          port: 8080
-  tls:
-    secretName: local-timmybtech-com-tls
