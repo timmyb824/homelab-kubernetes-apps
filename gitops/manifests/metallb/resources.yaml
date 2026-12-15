@@ -28,7 +28,7 @@ spec:
   type: ClusterIP
   ports:
     - port: 7472
-      targetPort: 7472
+      targetPort: 9120 # controller serves metrics on 9120 (HTTPS, authenticated) since chart 0.16
       protocol: TCP
       name: metrics
   selector:
