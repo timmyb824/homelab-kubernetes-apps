@@ -66,7 +66,7 @@ stringData:
 
 **Storage**: NFS-backed PVCs using `storageClassName: nfs-csi-synologynas`
 
-**Node targeting**: `nodeSelector: kubernetes.io/hostname: <node>` used to pin workloads to specific nodes
+**Node targeting**: `nodeSelector: kubernetes.io/hostname: <node>` pins a workload to a specific node. Use it only when a workload needs it (high resource usage, node-local storage or hardware); stateless, lightweight workloads should stay unpinned so they can reschedule freely.
 
 **ArgoCD sync policy standard**:
 ```yaml
