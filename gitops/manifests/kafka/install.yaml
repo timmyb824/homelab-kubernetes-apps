@@ -259,3 +259,76 @@ spec:
           port: 8080
   tls:
     secretName: local-timmybtech-com-tls
+---
+# kafka-exporter: Prometheus metrics for consumer-group lag, topic/partition offsets and broker count.
+# Scraped by the "kubernetes-service-endpoints" job via the prometheus.io/* annotations on the Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-exporter
+  namespace: kafka
+  labels:
+    app.kubernetes.io/name: kafka-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kafka-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kafka-exporter
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+      containers:
+        - name: kafka-exporter
+          image: docker.io/danielqsj/kafka-exporter:v1.12.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - --kafka.server=kafka.kafka.svc.cluster.local:9092
+            - --web.listen-address=:9308
+          ports:
+            - name: metrics
+              containerPort: 9308
+          readinessProbe:
+            tcpSocket:
+              port: 9308
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9308
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-exporter
+  namespace: kafka
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9308"
+    prometheus.io/path: /metrics
+spec:
+  selector:
+    app.kubernetes.io/name: kafka-exporter
+  type: ClusterIP
+  ports:
+    - name: metrics
+      port: 9308
+      targetPort: 9308
