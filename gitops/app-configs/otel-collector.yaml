@@ -13,7 +13,7 @@ spec:
   project: default
   sources:
     - repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
-      targetRevision: 0.184.3
+      targetRevision: 0.185.0
       chart: opentelemetry-collector
       helm:
         releaseName: opentelemetry-collector
