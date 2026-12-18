@@ -28,7 +28,11 @@ data:
   OAUTH_CLIENT_SECRET: <path:secret/data/argocd#AUTHENTIK_HOARDER_SECRET_ID>
   OAUTH_PROVIDER_NAME: authentik
   OAUTH_WELLKNOWN_URL: <path:secret/data/argocd#HOARDER_AUTHENTIK_WELLKNOWN_URL>
-  OPENAI_API_KEY: <path:secret/data/argocd#OPENAI_API_KEY>
+  OPENAI_API_KEY: <path:secret/data/argocd#HOARDER_OPENAI_API_KEY>
+  OPENAI_BASE_URL: <path:secret/data/argocd#HOARDER_OPENAI_BASE_URL>
+  INFERENCE_TEXT_MODEL: gpt-mini-latest-or
+  INFERENCE_IMAGE_MODEL: gpt-mini-latest-or
+  EMBEDDING_TEXT_MODEL: text-embedding-3-small-or
 kind: ConfigMap
 metadata:
   creationTimestamp: null
