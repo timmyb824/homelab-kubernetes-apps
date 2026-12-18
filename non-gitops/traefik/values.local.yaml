@@ -344,6 +344,12 @@ providers:
             entrypoints:
               - websecure
             tls: {}
+          meilisearch:
+            rule: Host(`meilisearch.local.timmybtech.com`)
+            service: dumpstation
+            entrypoints:
+              - websecure
+            tls: {}
         services:
           uptime-kuma:
             loadBalancer:
@@ -506,6 +512,10 @@ providers:
             loadBalancer:
               servers:
                 - url: http://192.168.86.53:8088
+          meilisearch:
+            loadBalancer:
+              servers:
+                - url: http://192.168.86.101:24900
         serversTransports:
           nas-transport:
             insecureSkipVerify: true
