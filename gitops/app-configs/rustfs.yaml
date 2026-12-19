@@ -15,7 +15,7 @@ spec:
   project: default
   sources:
     - repoURL: https://charts.rustfs.com
-      targetRevision: 1.0.7
+      targetRevision: 1.1.0
       chart: rustfs
       helm:
         releaseName: rustfs
