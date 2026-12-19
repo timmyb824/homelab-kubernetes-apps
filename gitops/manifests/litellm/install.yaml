@@ -232,7 +232,7 @@ spec:
     spec:
       containers:
         - name: litellm
-          image: ghcr.io/berriai/litellm:1.114.1
+          image: ghcr.io/berriai/litellm:1.114.2
           imagePullPolicy: Always
           args:
             - "--config"
