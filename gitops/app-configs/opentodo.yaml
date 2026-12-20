@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: opentodo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  destination:
+    namespace: opentodo
+    server: "https://kubernetes.default.svc"
+  project: default
+  sources:
+    - repoURL: ghcr.io/opentodoapp/charts
+      chart: opentodo
+      targetRevision: 1.24.0
+      helm:
+        releaseName: opentodo
+        values: |
+          env:
+            OPENTODO_BASE_URL: https://opentodo.local.timmybtech.com
+            OPENTODO_ALLOW_SIGNUP: "false"
+          setupToken:
+            # Chart-generated token relies on `lookup`, which Argo does not run; use the AVP-managed Secret instead.
+            generate: false
+            existingSecret: opentodo-setup-token
+          persistence:
+            storageClass: nfs-csi-synologynas
+            size: 2Gi
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+    - repoURL: "https://github.com/timmyb824/homelab-kubernetes-apps.git"
+      path: "gitops/manifests/opentodo"
+      targetRevision: HEAD
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
