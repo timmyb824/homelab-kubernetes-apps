@@ -26,7 +26,7 @@ spec:
             existingSecret: opentodo-setup-token
           persistence:
             storageClass: nfs-csi-synologynas
-            size: 2Gi
+            size: 16Gi
           resources:
             requests:
               cpu: 50m
