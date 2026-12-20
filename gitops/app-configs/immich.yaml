@@ -14,7 +14,7 @@ spec:
     server: "https://kubernetes.default.svc"
   project: default
   sources:
-    - repoURL: ghcr.io/immich-app/immich-charts/immich
+    - repoURL: ghcr.io/immich-app/immich-charts
       targetRevision: 0.14.0
       chart: immich
       helm:
