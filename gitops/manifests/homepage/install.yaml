@@ -456,6 +456,11 @@ data:
             href: https://openui.local.timmybtech.com/
             namespace: open-webui
             app: open-webui
+        - Opentodo:
+            icon: sh-opentodo.png
+            href: https://opentodo.local.timmybtech.com/
+            namespace: opentodo
+            app: opentodo
         - Paperless-AI:
             icon: paperless.png
             href: https://paperless-ai.local.timmybtech.com/
