@@ -479,7 +479,7 @@ providers:
           proxcenter:
             loadBalancer:
               servers:
-                - url: http://192.168.86.174:3000
+                - url: http://192.168.86.53:3003
           calculators:
             loadBalancer:
               servers:
@@ -495,7 +495,7 @@ providers:
           netronome:
             loadBalancer:
               servers:
-                - url: http://192.168.86.53:7575
+                - url: http://192.168.86.174:7575
           nightingale:
             loadBalancer:
               servers:
