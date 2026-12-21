@@ -558,7 +558,7 @@ data:
         - Proxcenter:
             icon: proxmox.png
             href: https://proxcenter.local.timmybtech.com/
-            ping: http://192.168.86.174:3000
+            ping: http://192.168.86.53:3000
         - PVE UPS:
             icon: proxmox.png
             href: https://pve-ups.local.timmybtech.com/
@@ -654,10 +654,14 @@ data:
             icon: loki.png
             href: https://loki.local.timmybtech.com/
             ping: http://192.168.86.146:3100/loki/api/v1/status/buildinfo
+        - Meilisearch:
+            icon: sh-meilisearch.png
+            href: http://meilisearch.homelab.lan:24900/
+            ping: http://meilisearch.homelab.lan:24900/
         - Netronome:
             icon: sh-netronome.png
             href: https://netronome.local.timmybtech.com/
-            ping: http://192.168.86.53:7575
+            ping: http://192.168.86.174:7575
         - Nightingale:
             icon: sh-nightingale-alerting.png
             href: https://n9e.local.timmybtech.com
