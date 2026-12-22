@@ -146,10 +146,10 @@ spec:
           resources:
             requests:
               cpu: "100m"
-              memory: "600Mi"
+              memory: "800Mi"
             limits:
               cpu: "500m"
-              memory: "800Mi"
+              memory: "1536Mi"
       restartPolicy: Always
       volumes:
         - name: data
