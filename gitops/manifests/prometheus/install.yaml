@@ -239,7 +239,7 @@ data:
         # Adding to reduce memory usage
         metric_relabel_configs:
           - source_labels: [__name__]
-            regex: 'kube_(pod_status_phase|pod_container_status_.*|deployment_.*|node_.*)'
+            regex: 'kube_(pod_status_phase|pod_container_status_.*|deployment_.*|node_.*|cronjob_status_last_successful_time)'
             action: keep
 
       - job_name: 'kubernetes-cadvisor'
