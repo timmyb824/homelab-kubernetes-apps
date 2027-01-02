@@ -24,7 +24,7 @@ metadata:
   name: mem0-mcp
   namespace: mem0
 data:
-  MEM0_API_URL: "http://mem0.mem0.svc.cluster.local:8000"
+  MEM0_API_URL: "http://mem0-sidecar.mem0.svc.cluster.local:8080" # previously http://mem0.mem0.svc.cluster.local:8000"
   MEM0_DEFAULT_USER_ID: "timmyb"
   MEM0_TIMEOUT_SECONDS: "120"
   MCP_PORT: "8080"
