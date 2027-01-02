@@ -1,0 +1,179 @@
+# mem0-sidecar: reverse proxy in front of the mem0 API. Emits CloudEvents (Kafka), Prometheus
+# metrics, and runs a nightly memory export to RustFS. Source: mem0-sidecar repo; image is built
+# locally and pushed to registry.local.timmybtech.com.
+#
+# Vault (secret/data/argocd) keys required:
+#   MEM0_SIDECAR_API_KEY        - mem0 admin-capable API key (export CronJob only)
+#   MEM0_SIDECAR_S3_ACCESS_KEY  - RustFS access key scoped to the mem0-backups bucket
+#   MEM0_SIDECAR_S3_SECRET_KEY  - RustFS secret key for the same
+#
+# SIDECAR_INCLUDE_CONTENT is false so memory text stays out of logs/Loki; the Kafka listener is plaintext
+# with no auth, so enable content only if you accept that.
+#
+# Rollout: SIDECAR_SINKS starts as "log". Switch to "kafka" (or "log,kafka") once the proxy is
+# verified. Point mem0-mcp at this Service by changing MEM0_API_URL in mem0-mcp.yaml.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mem0-sidecar
+  namespace: mem0
+data:
+  SIDECAR_UPSTREAM_URL: "http://mem0.mem0.svc.cluster.local:8000"
+  SIDECAR_EVENT_SOURCE: "mem0-sidecar/homelab"
+  SIDECAR_SINKS: "log"
+  SIDECAR_INCLUDE_CONTENT: "false"
+  SIDECAR_EMIT_SEARCH_EVENTS: "false"
+  SIDECAR_KAFKA_BOOTSTRAP_SERVERS: "kafka.kafka.svc.cluster.local:9092"
+  SIDECAR_KAFKA_TOPIC: "mem0-events"
+  SIDECAR_METRICS_AGENT_LABEL: "false"
+  # export CronJob
+  EXPORT_OUTPUT: "s3://mem0-backups/exports/{timestamp}.jsonl"
+  EXPORT_FORMAT: "jsonl"
+  AWS_ENDPOINT_URL: "http://rustfs-svc.rustfs.svc.cluster.local:9000"
+  AWS_DEFAULT_REGION: "us-east-1"
+  # newer boto3 adds checksum headers that some non-AWS S3 servers reject
+  AWS_REQUEST_CHECKSUM_CALCULATION: "when_required"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mem0-sidecar
+  namespace: mem0
+type: Opaque
+stringData:
+  SIDECAR_EXPORT_API_KEY: <path:secret/data/argocd#MEM0_SIDECAR_API_KEY>
+  AWS_ACCESS_KEY_ID: <path:secret/data/argocd#MEM0_SIDECAR_S3_ACCESS_KEY>
+  AWS_SECRET_ACCESS_KEY: <path:secret/data/argocd#MEM0_SIDECAR_S3_SECRET_KEY>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mem0-sidecar
+  namespace: mem0
+  labels:
+    app: mem0-sidecar
+    app.kubernetes.io/name: mem0-sidecar
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mem0-sidecar
+  template:
+    metadata:
+      labels:
+        app: mem0-sidecar
+        app.kubernetes.io/name: mem0-sidecar
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/_sidecar/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sidecar
+          image: registry.local.timmybtech.com/mem0-sidecar:0.1.0
+          imagePullPolicy: IfNotPresent
+          args: ["serve"]
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: mem0-sidecar
+          readinessProbe:
+            httpGet:
+              path: /_sidecar/readyz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /_sidecar/healthz
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mem0-sidecar
+  namespace: mem0
+  labels:
+    app: mem0-sidecar
+    app.kubernetes.io/name: mem0-sidecar
+spec:
+  type: ClusterIP
+  selector:
+    app: mem0-sidecar
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+# Nightly export of every memory to RustFS.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mem0-export
+  namespace: mem0
+  labels:
+    app: mem0-export
+    app.kubernetes.io/name: mem0-export
+spec:
+  schedule: "17 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: mem0-export
+            app.kubernetes.io/name: mem0-export
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: export
+              image: registry.local.timmybtech.com/mem0-sidecar:0.1.0
+              imagePullPolicy: IfNotPresent
+              command: ["sh", "-c", "exec mem0-sidecar export --format \"$EXPORT_FORMAT\" --output \"$EXPORT_OUTPUT\""]
+              envFrom:
+                - configMapRef:
+                    name: mem0-sidecar
+                - secretRef:
+                    name: mem0-sidecar
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
