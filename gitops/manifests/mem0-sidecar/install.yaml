@@ -21,7 +21,7 @@ metadata:
 data:
   SIDECAR_UPSTREAM_URL: "http://mem0.mem0.svc.cluster.local:8000"
   SIDECAR_EVENT_SOURCE: "mem0-sidecar/homelab"
-  SIDECAR_SINKS: "log"
+  SIDECAR_SINKS: "kafka"
   SIDECAR_INCLUDE_CONTENT: "false"
   SIDECAR_EMIT_SEARCH_EVENTS: "false"
   SIDECAR_KAFKA_BOOTSTRAP_SERVERS: "kafka.kafka.svc.cluster.local:9092"
